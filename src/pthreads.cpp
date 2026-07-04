@@ -435,6 +435,7 @@ void shim::add_pthread_shimmed_symbols(std::vector<shimmed_symbol> &list) {
         {"pthread_equal", ::pthread_equal},
         {"pthread_join", ::pthread_join},
         {"pthread_detach", ::pthread_detach},
+        {"pthread_exit", ::pthread_exit},
         {"pthread_kill", ::pthread_kill},
         {"pthread_self", ::pthread_self},
         {"pthread_atfork", ::pthread_atfork},

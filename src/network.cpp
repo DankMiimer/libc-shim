@@ -259,7 +259,7 @@ int bionic::to_host_sockopt_so(int opt) {
         case 10: return SO_OOBINLINE;
         case 13: return SO_LINGER;
         case 15: return SO_REUSEPORT;
-        default: throw std::runtime_error("Unknown SO sockopt");
+        default: return opt;
     }
 }
 
@@ -277,7 +277,7 @@ int bionic::to_host_sockopt_ip(int opt) {
         case 34: return IP_MULTICAST_LOOP;
         case 35: return IP_ADD_MEMBERSHIP;
         case 36: return IP_DROP_MEMBERSHIP;
-        default: throw std::runtime_error("Unknown IP sockopt");
+        default: return opt;
     }
 }
 
@@ -298,7 +298,7 @@ int bionic::to_host_sockopt_ipv6(int opt) {
         case 21: return IPV6_LEAVE_GROUP;
         case 26: return IPV6_V6ONLY;
         case 34: return IPV6_IPSEC_POLICY;
-        default: throw std::runtime_error("Unknown IPv6 sockopt");
+        default: return opt;
     }
 }
 
@@ -313,7 +313,7 @@ int bionic::to_host_sockopt(int level, int opt) {
         case SOL_SOCKET: return to_host_sockopt_so(opt);
         case IPPROTO_IP: return to_host_sockopt_ip(opt);
         case IPPROTO_IPV6: return to_host_sockopt_ipv6(opt);
-        default: throw std::runtime_error("Unknown sockopt level");
+        default: return opt;
     }
 }
 
@@ -709,5 +709,9 @@ void shim::add_network_shimmed_symbols(std::vector<shim::shimmed_symbol> &list) 
         {"if_freenameindex", if_freenameindex},
         {"getifaddrs", getifaddrs},
         {"freeifaddrs", freeifaddrs},
+
+        /* netinet/in.h data symbols referenced by libminecraftpe */
+        {"in6addr_any", (void*)&in6addr_any},
+        {"in6addr_loopback", (void*)&in6addr_loopback},
     });
 }

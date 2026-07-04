@@ -35,6 +35,8 @@
 #include <fnmatch.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
+#include <pwd.h>
 #ifdef __APPLE__
 #include <pthread.h>
 #include <malloc/malloc.h>
@@ -457,6 +459,9 @@ void shim::add_stdlib_shimmed_symbols(std::vector<shim::shimmed_symbol> &list) {
         {"putenv", WithErrnoUpdate(putenv)},
         {"setenv", WithErrnoUpdate(setenv)},
         {"unsetenv", WithErrnoUpdate(unsetenv)},
+
+        /* POSIX environment data symbol used by patched arm64 libraries. */
+        {"environ", (void*)&environ},
 
 
         {"random", random},
@@ -964,6 +969,30 @@ void shim::add_misc_shimmed_symbols(std::vector<shim::shimmed_symbol> &list) {
         {"syslog", syslog},
 
         {"arc4random", arc4random},
+
+        /* POSIX surface used by the arm64 1.20.40 material-bin loader. */
+        {"creat", ::creat},
+        {"execve", ::execve},
+#ifdef __linux__
+        {"fallocate", ::fallocate},
+        {"pipe2", ::pipe2},
+#endif
+        {"frexp", (double (*)(double, int *))::frexp},
+        {"frexpl", (long double (*)(long double, int *))::frexpl},
+        {"getpwnam_r", ::getpwnam_r},
+        {"getpwuid", ::getpwuid},
+        {"mbsinit", ::mbsinit},
+        {"mkstemp", ::mkstemp},
+        {"pthread_sigmask", ::pthread_sigmask},
+        {"setrlimit", ::setrlimit},
+        {"socketpair", ::socketpair},
+        {"stpcpy", ::stpcpy},
+        {"ldiv", (ldiv_t (*)(long, long))::ldiv},
+#if !defined(__APPLE__)
+        {"timegm", ::timegm},
+#endif
+        {"waitid", ::waitid},
+        {"waitpid", ::waitpid},
     });
 }
 
